@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Case File: Verify Before You Trust</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F1E8D6;
+    --paper-dark:#E2D2AC;
+    --card:#FBF6EA;
+    --ink:#231D14;
+    --ink-soft:#4A4130;
+    --muted:#8B7F63;
+    --forest:#1F5C3D;
+    --forest-dark:#163F2A;
+    --stamp-red:#AE3A2C;
+    --gold:#A9822F;
+    --line:#C9B98D;
+    --shadow: 0 10px 30px rgba(35,29,20,0.18);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+
+  body{
+    background:
+      radial-gradient(ellipse at 15% -10%, rgba(169,130,47,0.10), transparent 40%),
+      radial-gradient(ellipse at 100% 110%, rgba(31,92,61,0.08), transparent 45%),
+      var(--paper);
+    background-attachment: fixed;
+    font-family:'IBM Plex Sans', sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+    padding: 28px 16px 60px;
+  }
+
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    pointer-events:none;
+    opacity:0.5;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(139,127,99,0.035) 0px, rgba(139,127,99,0.035) 1px, transparent 1px, transparent 3px);
+    z-index:0;
+  }
+
+  .wrap{
+    max-width: 720px;
+    margin: 0 auto;
+    position:relative;
+    z-index:1;
+  }
+
+  /* ---------- Header / folder tab ---------- */
+  .folder-tab{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:var(--forest);
+    color:#F2EAD3;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.08em;
+    padding:7px 16px 8px;
+    border-radius:6px 6px 0 0;
+    margin-left: 18px;
+  }
+  .folder-tab svg{width:13px;height:13px;flex:none;}
+
+  .header-card{
+    background:var(--paper-dark);
+    border:1px solid var(--line);
+    border-radius: 4px 12px 12px 12px;
+    padding: 22px 26px 20px;
+    box-shadow: var(--shadow);
+    position:relative;
+  }
+
+  .case-no{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+    letter-spacing:0.05em;
+    margin: 0 0 6px;
+  }
+
+  h1{
+    font-family:'Special Elite', monospace;
+    font-weight:400;
+    font-size: clamp(26px, 5vw, 36px);
+    line-height:1.15;
+    margin: 0 0 8px;
+    color:var(--ink);
+  }
+
+  .subhead{
+    font-size:14.5px;
+    color:var(--ink-soft);
+    margin:0;
+    max-width:52ch;
+  }
+
+  .stamp-mini{
+    position:absolute;
+    top:18px; right:20px;
+    font-family:'Special Elite', monospace;
+    font-size:11.5px;
+    color:var(--stamp-red);
+    border:2px solid var(--stamp-red);
+    border-radius:4px;
+    padding:3px 8px;
+    transform:rotate(6deg);
+    opacity:0.85;
+    letter-spacing:0.06em;
+  }
+
+  /* ---------- Progress rail ---------- */
+  .rail{
+    margin: 20px 2px 26px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .rail-track{
+    flex:1;
+    height:6px;
+    background:var(--paper-dark);
+    border:1px solid var(--line);
+    border-radius:99px;
+    overflow:hidden;
+  }
+  .rail-fill{
+    height:100%;
+    background: linear-gradient(90deg, var(--forest), var(--gold));
+    width:0%;
+    transition: width .45s ease;
+  }
+  .rail-count{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    white-space:nowrap;
+  }
+
+  /* ---------- Question card (evidence card) ---------- */
+  .stage{ position:relative; min-height: 430px; }
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:10px;
+    box-shadow: var(--shadow);
+    padding: 26px 24px 22px;
+    position:relative;
+    transform: rotate(-0.6deg);
+  }
+  .card::before{
+    content:"";
+    position:absolute;
+    top:-9px; left:28px;
+    width:34px; height:18px;
+    background: linear-gradient(160deg, #C7CDD3, #8D949C);
+    border-radius: 3px;
+    box-shadow: 0 2px 3px rgba(0,0,0,0.25);
+    transform: rotate(-8deg);
+  }
+
+  .evidence-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    letter-spacing:0.1em;
+    color:var(--gold);
+    text-transform:uppercase;
+    margin:2px 0 10px;
+  }
+
+  .q-text{
+    font-size:18px;
+    font-weight:600;
+    line-height:1.42;
+    margin: 0 0 18px;
+    color:var(--ink);
+  }
+
+  .options{ display:flex; flex-direction:column; gap:10px; }
+
+  .opt{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    padding:12px 14px;
+    background:#fff;
+    border:1.5px solid var(--line);
+    border-radius:7px;
+    cursor:pointer;
+    transition: border-color .15s ease, background .15s ease, transform .1s ease;
+    font-size:14.5px;
+    line-height:1.4;
+  }
+  .opt:hover{ border-color:var(--gold); background:#FFFDF7; }
+  .opt.selected{
+    border-color:var(--forest);
+    background:#EFF6F1;
+  }
+  .opt .letter{
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+    font-size:12.5px;
+    color:var(--muted);
+    border:1.5px solid var(--line);
+    border-radius:50%;
+    width:22px; height:22px;
+    display:flex; align-items:center; justify-content:center;
+    flex:none;
+    margin-top:1px;
+  }
+  .opt.selected .letter{ border-color:var(--forest); color:var(--forest); background:#fff; }
+
+  .opt.correct{ border-color:var(--forest); background:#E7F3EA; }
+  .opt.correct .letter{ border-color:var(--forest); background:var(--forest); color:#fff; }
+  .opt.wrong{ border-color:var(--stamp-red); background:#FBEAE7; }
+  .opt.wrong .letter{ border-color:var(--stamp-red); background:var(--stamp-red); color:#fff; }
+  .opt.disabled{ cursor:default; }
+
+  .card-foot{
+    margin-top:20px;
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+  }
+
+  button{
+    font-family:'IBM Plex Sans', sans-serif;
+    font-weight:600;
+    font-size:14px;
+    border:none;
+    border-radius:7px;
+    padding:11px 20px;
+    cursor:pointer;
+    transition: transform .1s ease, filter .15s ease;
+  }
+  button:active{ transform: translateY(1px); }
+  button:disabled{ opacity:0.45; cursor:not-allowed; }
+
+  .btn-primary{
+    background: var(--forest);
+    color:#F4EFDE;
+  }
+  .btn-primary:hover:not(:disabled){ filter:brightness(1.08); }
+
+  .btn-ghost{
+    background:transparent;
+    color:var(--ink-soft);
+    border:1.5px solid var(--line);
+  }
+  .btn-ghost:hover{ border-color:var(--gold); color:var(--ink); }
+
+  /* ---------- Verdict / explanation ---------- */
+  .verdict{
+    margin-top:16px;
+    padding-top:16px;
+    border-top:1px dashed var(--line);
+    display:none;
+  }
+  .verdict.show{ display:block; animation: fadeUp .35s ease; }
+  @keyframes fadeUp{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .verdict-row{ display:flex; align-items:center; gap:12px; margin-bottom:8px; }
+
+  .stamp{
+    font-family:'Special Elite', monospace;
+    font-size:20px;
+    letter-spacing:0.05em;
+    padding: 5px 14px;
+    border-radius:4px;
+    border:3px solid currentColor;
+    display:inline-block;
+    transform:rotate(-4deg);
+    animation: stampIn .28s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes stampIn{ from{ transform:scale(2.2) rotate(-4deg); opacity:0; } to{ transform:scale(1) rotate(-4deg); opacity:1; } }
+  .stamp.verified{ color:var(--forest); }
+  .stamp.flagged{ color:var(--stamp-red); }
+
+  .verdict-note{
+    font-size:14px;
+    line-height:1.55;
+    color:var(--ink-soft);
+    margin:0;
+  }
+  .verdict-note b{ color:var(--ink); }
+
+  /* ---------- Report screen ---------- */
+  .report{ display:none; }
+  .report.show{ display:block; animation: fadeUp .4s ease; }
+
+  .report-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:10px;
+    box-shadow:var(--shadow);
+    padding:32px 26px;
+    text-align:center;
+  }
+
+  .report-eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.12em;
+    color:var(--gold);
+    text-transform:uppercase;
+    margin:0 0 6px;
+  }
+
+  .score-big{
+    font-family:'Special Elite', monospace;
+    font-size:64px;
+    line-height:1;
+    margin: 6px 0 2px;
+    color:var(--ink);
+  }
+  .score-of{ font-size:24px; color:var(--muted); }
+
+  .rating{
+    display:inline-block;
+    font-family:'Special Elite', monospace;
+    font-size:19px;
+    padding:8px 18px;
+    border-radius:5px;
+    margin: 14px 0 6px;
+    border:3px solid currentColor;
+    transform:rotate(-2deg);
+  }
+
+  .report-msg{
+    max-width: 46ch;
+    margin: 14px auto 0;
+    font-size:14.5px;
+    line-height:1.6;
+    color:var(--ink-soft);
+  }
+
+  .review-list{
+    text-align:left;
+    margin: 26px 0 0;
+    padding:0;
+    list-style:none;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .review-item{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    font-size:13.5px;
+    line-height:1.5;
+    padding:10px 12px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:6px;
+  }
+  .review-icon{
+    flex:none;
+    width:20px; height:20px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px;
+    font-weight:700;
+    color:#fff;
+    margin-top:1px;
+  }
+  .review-icon.ok{ background:var(--forest); }
+  .review-icon.no{ background:var(--stamp-red); }
+
+  .report-actions{
+    margin-top:26px;
+    display:flex;
+    justify-content:center;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+
+  footer{
+    text-align:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--muted);
+    margin-top:28px;
+    letter-spacing:0.03em;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .stamp, .verdict.show, .report.show{ animation:none !important; }
+  }
+
+  @media (max-width:480px){
+    .header-card{ padding:18px 18px 16px; }
+    .card{ padding:20px 16px 18px; }
+    .stamp-mini{ position:static; display:inline-block; margin-top:10px; transform:rotate(0); }
+    .score-big{ font-size:52px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="folder-tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+    DIGITAL LITERACY UNIT · CASE FILE
+  </div>
+  <div class="header-card">
+    <p class="case-no">FILE NO. 2026-DL-01 &nbsp;·&nbsp; SHS ASSESSMENT</p>
+    <h1>Verify Before You Trust</h1>
+    <p class="subhead">15 pieces of evidence. Apply what you know about lateral reading and the three-question checklist, then stamp each one VERIFIED or FLAGGED.</p>
+    <div class="stamp-mini">CONFIDENTIAL</div>
+  </div>
+
+  <div class="rail">
+    <div class="rail-track"><div class="rail-fill" id="railFill"></div></div>
+    <div class="rail-count" id="railCount">Case 1 of 15</div>
+  </div>
+
+  <div class="stage">
+    <div class="card" id="quizCard">
+      <p class="evidence-label" id="evidenceLabel">Evidence #01</p>
+      <p class="q-text" id="qText"></p>
+      <div class="options" id="options"></div>
+
+      <div class="verdict" id="verdict">
+        <div class="verdict-row">
+          <span class="stamp" id="stampEl">VERIFIED</span>
+        </div>
+        <p class="verdict-note" id="verdictNote"></p>
+      </div>
+
+      <div class="card-foot">
+        <button class="btn-primary" id="checkBtn" disabled>Verify Answer</button>
+        <button class="btn-primary" id="nextBtn" style="display:none;">Next Case &rarr;</button>
+      </div>
+    </div>
+
+    <div class="report" id="report">
+      <div class="report-card">
+        <p class="report-eyebrow">Case Report</p>
+        <div class="score-big"><span id="scoreNum">0</span><span class="score-of" id="scoreOf">/15</span></div>
+        <div class="rating" id="ratingBadge">DIGITAL DETECTIVE</div>
+        <p class="report-msg" id="reportMsg"></p>
+        <ul class="review-list" id="reviewList"></ul>
+        <div class="report-actions">
+          <button class="btn-primary" id="retakeBtn">Reopen Case File</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>DIGITAL LITERACY CURRICULUM MODULE &middot; UNIT 2, LESSON 1</footer>
+</div>
+
+<script>
+const QUESTIONS = [
+  {q:"What does it mean to be \u201cdigitally literate\u201d?", opts:["Owning a smartphone or computer","Being able to find, evaluate, and use information online responsibly","Having many followers on social media","Knowing how to code"], answer:1,
+   note:"Digital literacy is about the <b>habits you apply</b> to information \u2014 not the devices you own."},
+  {q:"Vertical reading, as described in the lesson, means:", opts:["Opening a new tab to check other sources","Staying on one page and re-reading it for clues about whether it is true","Reading a webpage from bottom to top","Skimming only the headlines of a page"], answer:1,
+   note:"Vertical reading keeps you trapped inside the claim itself, with nothing outside it to compare against."},
+  {q:"Lateral reading means:", opts:["Reading the same article twice","Sharing an article with friends before reading it","Opening new tabs to check what independent sources say about the same claim","Only trusting the first search result"], answer:2,
+   note:"Lateral reading means going <b>sideways</b> \u2014 leaving the page to see what independent sources say."},
+  {q:"Which strategy is generally more effective for verifying information online?", opts:["Vertical reading","Lateral reading","Neither, since the internet cannot be verified","Reading only the comments section"], answer:1,
+   note:"Professional fact-checkers rely on lateral reading because it compares a claim against outside evidence."},
+  {q:"According to the \u201cThree Questions, Every Time\u201d checklist, the FIRST question to ask about an online claim is:", opts:["What is the evidence?","Who made this claim?","What do other sources say?","How many likes does it have?"], answer:1,
+   note:"Question 1 is always <b>Who made this claim?</b> \u2014 a known source, or an anonymous one?"},
+  {q:"The second question in the checklist asks you to consider:", opts:["Whether the source is a known source or an anonymous account","Whether there is real, checkable evidence for the claim","Whether other reputable sources confirm or warn against it","How the claim makes you feel"], answer:1,
+   note:"Question 2 asks for <b>real, checkable evidence</b> \u2014 not just the message's own say-so."},
+  {q:"The third question in the checklist asks you to consider:", opts:["The design of the website","Whether independent, reputable sources confirm or warn against the claim","The number of shares the post has","Whether the claim uses capital letters"], answer:1,
+   note:"Question 3 checks what <b>other independent sources</b> say \u2014 confirming or warning against the claim."},
+  {q:"Why is it important to check \u201cwho made a claim\u201d?", opts:["Because anonymous accounts are always lying","To judge whether the claim comes from a known, credible source or an unverifiable one","Because only celebrities can be trusted online","Because it affects the font of the message"], answer:1,
+   note:"Knowing the source helps you judge credibility \u2014 it doesn't prove guilt on its own, but it's a first clue."},
+  {q:"A message reads: \u201cCongratulations! You have won GHS 1,500. Pay a processing fee of GHS 20.00 to claim your prize.\u201d This message is most likely:", opts:["A genuine promotion from a mobile money company","A common type of online scam","A government announcement","A verified news report"], answer:1,
+   note:"Asking a \u201cwinner\u201d to pay before receiving a prize is a classic scam pattern."},
+  {q:"A key warning sign of the scam message above is that it:", opts:["Congratulates the recipient","Asks the recipient to pay money before receiving a prize","Mentions a mobile money service","Uses the word \u201cpromo\u201d"], answer:1,
+   note:"Legitimate prizes never require an upfront payment \u2014 that request is the red flag."},
+  {q:"If you were unsure whether a prize message like this was genuine, the BEST first step would be to:", opts:["Pay the fee immediately to avoid missing out","Share the message with as many people as possible","Apply the three-question checklist before responding","Ignore it and delete without checking"], answer:2,
+   note:"The checklist gives you a structured way to decide \u2014 rather than reacting on impulse."},
+  {q:"\u201cEvidence\u201d for an online claim, as used in this lesson, refers to:", opts:["The number of comments on a post","A real, checkable announcement or proof, rather than nothing at all","How professional the picture looks","The length of the message"], answer:1,
+   note:"Evidence means something you can actually check \u2014 an official statement, record, or announcement."},
+  {q:"Why should you check what OTHER sources say about a claim, and not rely on just one source?", opts:["Because one source is always wrong","Because independent, reputable sources help confirm or disprove the claim","Because more sources make a post look longer","Because it is required by law"], answer:1,
+   note:"Cross-checking against independent sources is how you confirm \u2014 or catch \u2014 a false claim."},
+  {q:"Falling victim to online scams because a message was not properly verified is an example of:", opts:["Being digitally literate","A risk of failing to verify information found online","A benefit of lateral reading","Good online safety practice"], answer:1,
+   note:"Skipping verification is exactly what leaves people exposed to scams."},
+  {q:"According to the lesson, do you need to be an expert to check whether online information is true?", opts:["Yes, only professional fact-checkers can verify claims","No, you just need to know how to ask the right questions","Yes, you need a university degree in journalism","No, it is impossible to verify anything online"], answer:1,
+   note:"Anyone can apply the three-question checklist \u2014 it's a habit, not a credential."},
+];
+
+let current = 0;
+let selected = null;
+let locked = false;
+let score = 0;
+const responses = new Array(QUESTIONS.length).fill(null);
+
+const els = {
+  railFill: document.getElementById('railFill'),
+  railCount: document.getElementById('railCount'),
+  evidenceLabel: document.getElementById('evidenceLabel'),
+  qText: document.getElementById('qText'),
+  options: document.getElementById('options'),
+  verdict: document.getElementById('verdict'),
+  stampEl: document.getElementById('stampEl'),
+  verdictNote: document.getElementById('verdictNote'),
+  checkBtn: document.getElementById('checkBtn'),
+  nextBtn: document.getElementById('nextBtn'),
+  quizCard: document.getElementById('quizCard'),
+  report: document.getElementById('report'),
+  scoreNum: document.getElementById('scoreNum'),
+  scoreOf: document.getElementById('scoreOf'),
+  ratingBadge: document.getElementById('ratingBadge'),
+  reportMsg: document.getElementById('reportMsg'),
+  reviewList: document.getElementById('reviewList'),
+  retakeBtn: document.getElementById('retakeBtn'),
+};
+
+function renderQuestion(){
+  const item = QUESTIONS[current];
+  selected = null;
+  locked = false;
+
+  els.evidenceLabel.textContent = 'Evidence #' + String(current+1).padStart(2,'0');
+  els.qText.textContent = item.q;
+  els.railFill.style.width = ((current)/QUESTIONS.length*100) + '%';
+  els.railCount.textContent = 'Case ' + (current+1) + ' of ' + QUESTIONS.length;
+
+  els.options.innerHTML = '';
+  item.opts.forEach((optText, i) => {
+    const div = document.createElement('div');
+    div.className = 'opt';
+    div.setAttribute('role','button');
+    div.setAttribute('tabindex','0');
+    const letter = String.fromCharCode(65+i);
+    div.innerHTML = '<span class="letter">'+letter+'</span><span>'+optText+'</span>';
+    div.addEventListener('click', () => selectOption(i, div));
+    div.addEventListener('keydown', (e) => { if(e.key==='Enter' || e.key===' '){ e.preventDefault(); selectOption(i, div); } });
+    els.options.appendChild(div);
+  });
+
+  els.verdict.classList.remove('show');
+  els.checkBtn.style.display = 'inline-block';
+  els.checkBtn.disabled = true;
+  els.nextBtn.style.display = 'none';
+}
+
+function selectOption(i, node){
+  if(locked) return;
+  selected = i;
+  [...els.options.children].forEach(c => c.classList.remove('selected'));
+  node.classList.add('selected');
+  els.checkBtn.disabled = false;
+}
+
+function checkAnswer(){
+  if(selected === null || locked) return;
+  locked = true;
+  const item = QUESTIONS[current];
+  const correct = item.answer;
+  const isRight = selected === correct;
+  responses[current] = isRight;
+  if(isRight) score++;
+
+  [...els.options.children].forEach((c,i) => {
+    c.classList.add('disabled');
+    if(i === correct) c.classList.add('correct');
+    else if(i === selected) c.classList.add('wrong');
+  });
+
+  els.stampEl.textContent = isRight ? 'VERIFIED' : 'FLAGGED';
+  els.stampEl.className = 'stamp ' + (isRight ? 'verified' : 'flagged');
+  els.verdictNote.innerHTML = item.note;
+  els.verdict.classList.add('show');
+
+  els.checkBtn.style.display = 'none';
+  els.nextBtn.style.display = 'inline-block';
+  els.nextBtn.textContent = (current === QUESTIONS.length-1) ? 'See Case Report \u2192' : 'Next Case \u2192';
+}
+
+function nextQuestion(){
+  if(current === QUESTIONS.length-1){
+    showReport();
+  } else {
+    current++;
+    renderQuestion();
+  }
+}
+
+function showReport(){
+  els.railFill.style.width = '100%';
+  els.railCount.textContent = 'Case 15 of 15 \u2014 Complete';
+  els.quizCard.style.display = 'none';
+  els.report.classList.add('show');
+
+  els.scoreNum.textContent = score;
+  els.scoreOf.textContent = '/' + QUESTIONS.length;
+
+  let ratingText, ratingColor, msg;
+  const pct = score / QUESTIONS.length;
+  if(pct >= 0.87){ ratingText='DIGITAL DETECTIVE'; ratingColor='var(--forest)'; msg="Sharp work. You consistently checked the source, the evidence, and outside confirmation before deciding \u2014 exactly the habit that keeps you safe from scams online."; }
+  else if(pct >= 0.6){ ratingText='SHARP-EYED READER'; ratingColor='var(--gold)'; msg="Good instincts overall. Revisit the questions you missed and re-apply the three-question checklist \u2014 who made it, what's the evidence, what do other sources say."; }
+  else if(pct >= 0.34){ ratingText='CASE STILL OPEN'; ratingColor='var(--stamp-red)'; msg="You're building the habit, but a few claims slipped past unchecked. Review the lesson notes on lateral reading and try the checklist again before your next case."; }
+  else { ratingText='EASILY FOOLED'; ratingColor='var(--stamp-red)'; msg="This one needs another look. Go back through the lesson notes on vertical vs. lateral reading and the three-question checklist, then reopen this case file."; }
+
+  els.ratingBadge.textContent = ratingText;
+  els.ratingBadge.style.color = ratingColor;
+  els.reportMsg.textContent = msg;
+
+  els.reviewList.innerHTML = '';
+  QUESTIONS.forEach((item, i) => {
+    const li = document.createElement('li');
+    li.className = 'review-item';
+    const ok = responses[i];
+    li.innerHTML = '<span class="review-icon '+(ok?'ok':'no')+'">'+(ok?'\u2713':'\u2717')+'</span><span>Q'+(i+1)+'. '+item.q+'</span>';
+    els.reviewList.appendChild(li);
+  });
+}
+
+function resetQuiz(){
+  current = 0; score = 0; responses.fill(null);
+  els.quizCard.style.display = 'block';
+  els.report.classList.remove('show');
+  renderQuestion();
+}
+
+els.checkBtn.addEventListener('click', checkAnswer);
+els.nextBtn.addEventListener('click', nextQuestion);
+els.retakeBtn.addEventListener('click', resetQuiz);
+
+renderQuestion();
+</script>
+</body>
+</html>
